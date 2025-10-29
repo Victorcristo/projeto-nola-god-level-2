@@ -1,0 +1,255 @@
+# Projeto Nola God Level 2
+
+Este projeto é uma aplicação full-stack com backend em FastAPI, frontend em React e banco de dados PostgreSQL.
+
+## Pré-requisitos
+
+- Docker e Docker Compose instalados
+- Python 3.8+ (para execução de scripts)
+- Git
+
+## Estrutura do Projeto
+
+```
+projeto-nola-god-level-2/
+├── backend/                # API FastAPI
+├── frontend/              # Aplicação React
+├── database/              # Scripts e esquemas do banco
+│   └── database-schema.sql
+├── scripts/               # Scripts utilitários
+│   └── generate_data.py
+├── docker-compose.yml     # Configuração dos serviços
+└── README.md
+```
+
+## Instruções para Execução Local
+
+### 1. Clone o Repositório
+
+```bash
+git clone <url-do-repositorio>
+cd projeto-nola-god-level-2
+```
+
+### 2. Configuração com Docker Compose
+
+O projeto utiliza Docker Compose para orquestrar os seguintes serviços:
+- **postgres**: Banco de dados PostgreSQL
+- **backend**: API FastAPI
+- **frontend**: Aplicação React
+
+#### Subir os Serviços
+
+```bash
+# Subir todos os serviços
+docker-compose up -d
+
+# Ou subir com logs visíveis
+docker-compose up
+```
+
+#### Verificar Status dos Serviços
+
+```bash
+docker-compose ps
+```
+
+### 3. Configuração do Banco de Dados
+
+#### 3.1 Aplicar o Schema do Banco
+
+Após os serviços estarem rodando, aplique o schema do banco de dados:
+
+```bash
+# Copiar o arquivo SQL para o container do PostgreSQL
+docker cp database/database-schema.sql nola-postgres:/database-schema.sql
+
+# Executar o script SQL
+docker exec -it nola-postgres psql -U postgres -d nola_db -f /database-schema.sql
+```
+
+Ou alternativamente:
+
+```bash
+# Conectar ao PostgreSQL e executar o script
+docker exec -i nola-postgres psql -U postgres -d nola_db < database/database-schema.sql
+```
+
+#### 3.2 Popular a Base de Dados
+
+Execute o script para gerar dados de teste:
+
+```bash
+# Instalar dependências Python (se necessário)
+pip install -r requirements.txt
+
+# Gerar 500.000 registros
+python scripts/generate_data.py --rows 500000
+```
+
+### 4. Acessar a Aplicação
+
+Após todos os serviços estarem rodando:
+
+- **Frontend (React)**: http://localhost:5173
+- **Backend (FastAPI)**: http://localhost:8000
+- **Documentação da API**: http://localhost:8000/docs
+- **PostgreSQL**: localhost:5432
+
+### 5. Comandos Úteis
+
+#### Backend (FastAPI)
+
+```bash
+# Executar backend localmente (sem Docker)
+cd backend
+pip install -r requirements.txt
+uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+# Logs do backend via Docker
+docker-compose logs -f backend
+
+# Restart do serviço backend
+docker-compose restart backend
+```
+
+#### Frontend (React)
+
+```bash
+# Executar frontend localmente (sem Docker)
+cd frontend
+npm install
+npm run dev
+
+# Logs do frontend via Docker
+docker-compose logs -f frontend
+
+# Restart do serviço frontend
+docker-compose restart frontend
+```
+
+#### PostgreSQL
+
+```bash
+# Conectar ao banco via linha de comando
+docker exec -it nola-postgres psql -U postgres -d nola_db
+
+# Backup do banco
+docker exec nola-postgres pg_dump -U postgres nola_db > backup.sql
+
+# Restore do banco
+docker exec -i nola-postgres psql -U postgres -d nola_db < backup.sql
+```
+
+### 6. Parar os Serviços
+
+```bash
+# Parar todos os serviços
+docker-compose down
+
+# Parar e remover volumes (dados serão perdidos)
+docker-compose down -v
+
+# Parar e remover imagens
+docker-compose down --rmi all
+```
+
+## Configuração de Ambiente
+
+### Variáveis de Ambiente
+
+Crie um arquivo `.env` na raiz do projeto com as seguintes variáveis:
+
+```env
+# Database
+POSTGRES_DB=nola_db
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres123
+POSTGRES_HOST=db
+POSTGRES_PORT=5432
+
+# Backend
+BACKEND_PORT=8000
+DATABASE_URL=postgresql://postgres:postgres123@db:5432/nola_db
+DEBUG=true
+
+# Frontend
+VITE_API_URL=http://localhost:8000
+VITE_APP_TITLE=Nola God Level 2
+NODE_ENV=development
+```
+
+### docker-compose.yml
+
+O arquivo `docker-compose.yml` contém a configuração dos serviços:
+
+- **db**: PostgreSQL 15 com volume persistente
+- **backend**: FastAPI + Uvicorn na porta 8000  
+- **frontend**: React + Vite na porta 5173
+- **Network**: Rede compartilhada `nola-network`
+
+O arquivo já está criado na raiz do projeto com todas as configurações necessárias.
+
+## Troubleshooting
+
+### Problemas Comuns
+
+1. **Porta já em uso**: Verifique se as portas 5173, 8000 ou 5432 não estão sendo usadas por outros serviços
+2. **Erro de conexão com banco**: Aguarde alguns segundos para o PostgreSQL inicializar completamente
+3. **Dependências não instaladas**: Execute `docker-compose build --no-cache` para rebuildar as imagens
+
+### Logs e Debug
+
+```bash
+# Ver logs de todos os serviços
+docker-compose logs
+
+# Ver logs de um serviço específico
+docker-compose logs backend
+docker-compose logs frontend
+docker-compose logs postgres
+
+# Seguir logs em tempo real
+docker-compose logs -f
+```
+
+### Limpeza de Cache Docker
+
+```bash
+# Limpar containers parados
+docker container prune
+
+# Limpar imagens não utilizadas
+docker image prune
+
+# Limpar volumes não utilizados
+docker volume prune
+
+# Limpeza completa
+docker system prune -a
+```
+
+## Desenvolvimento
+
+### Estrutura de Desenvolvimento
+
+- **Backend**: FastAPI com hot-reload habilitado
+- **Frontend**: React com hot-reload habilitado
+- **Database**: PostgreSQL com persistência de dados
+
+### Scripts Disponíveis
+
+- `generate_data.py`: Gera dados de teste para o banco
+- `database-schema.sql`: Schema inicial do banco de dados
+
+## Contribuição
+
+1. Faça um fork do projeto
+2. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
+3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
+4. Push para a branch (`git push origin feature/AmazingFeature`)
+5. Abra um Pull Request
+
+## Licença
+
+Este projeto está sob a licença MIT. Veja o arquivo `LICENSE` para mais detalhes.
