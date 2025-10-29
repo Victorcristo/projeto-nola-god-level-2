@@ -201,7 +201,7 @@ const ChartWidget: React.FC<ChartWidgetProps> = ({
             <Line 
               type="monotone" 
               dataKey="value" 
-              stroke="#3B82F6" 
+              stroke="#FF6B6B" 
               strokeWidth={2}
               dot={{ r: 4 }}
               activeDot={{ r: 6 }}
@@ -228,7 +228,7 @@ const ChartWidget: React.FC<ChartWidgetProps> = ({
           <Legend />
           <Bar 
             dataKey="value" 
-            fill="#3B82F6" 
+            fill="#FF6B6B" 
             radius={[4, 4, 0, 0]} 
           />
         </BarChart>
@@ -242,7 +242,7 @@ const ChartWidget: React.FC<ChartWidgetProps> = ({
       <div className="bg-white rounded-lg border border-gray-200 p-6">
         <div className="flex items-center justify-center h-64">
           <div className="flex items-center space-x-2 text-gray-500">
-            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary"></div>
             <span>Carregando dados...</span>
           </div>
         </div>
@@ -261,7 +261,7 @@ const ChartWidget: React.FC<ChartWidgetProps> = ({
             <p className="text-gray-600 mb-4">{error}</p>
             <button
               onClick={fetchData}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+              className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-dark"
             >
               Tentar novamente
             </button>
@@ -341,77 +341,75 @@ const ChartWidget: React.FC<ChartWidgetProps> = ({
         </div>
       </div>
 
-      {/* Chart content */}
-      <div className="p-4">
-        {/* Summary stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          {metric === 'top-products' && (
-            <div className="text-center">
-              <div className="text-2xl font-bold text-blue-600">
-                {chartData.length}
-              </div>
-              <div className="text-sm text-gray-600">Produtos Analisados</div>
-            </div>
-          )}
-          
-          {metric === 'delivery-time' && (
-            <>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-blue-600">
-                  {formatNumber(chartData.reduce((sum: number, item: { deliveries?: number }) => sum + (item.deliveries || 0), 0))}
+              {/* Chart content */}
+              <div className="p-4">
+                {/* Summary stats */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                  {metric === 'top-products' && (
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-primary">
+                        {chartData.length}
+                      </div>
+                      <div className="text-sm text-gray-600">Produtos Analisados</div>
+                    </div>
+                  )}
+                  {metric === 'delivery-time' && (
+                    <React.Fragment>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-primary">
+                          {formatNumber(chartData.reduce((sum: number, item: { deliveries?: number }) => sum + (item.deliveries || 0), 0))}
+                        </div>
+                        <div className="text-sm text-gray-600">Total Entregas</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-green-600">
+                          {(chartData.reduce((sum: number, item: { value: number }) => sum + item.value, 0) / chartData.length).toFixed(1)} dias
+                        </div>
+                        <div className="text-sm text-gray-600">Média Geral</div>
+                      </div>
+                    </React.Fragment>
+                  )}
+                  {metric === 'sales-trends' && (
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-green-600">
+                        {formatCurrency(chartData.reduce((sum: number, item: { value: number }) => sum + item.value, 0))}
+                      </div>
+                      <div className="text-sm text-gray-600">Receita Total</div>
+                    </div>
+                  )}
                 </div>
-                <div className="text-sm text-gray-600">Total Entregas</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-green-600">
-                  {(chartData.reduce((sum: number, item: { value: number }) => sum + item.value, 0) / chartData.length).toFixed(1)} dias
-                </div>
-                <div className="text-sm text-gray-600">Média Geral</div>
-              </div>
-            </>
-          )}
-
-          {metric === 'sales-trends' && (
-            <div className="text-center">
-              <div className="text-2xl font-bold text-green-600">
-                {formatCurrency(chartData.reduce((sum: number, item: { value: number }) => sum + item.value, 0))}
-              </div>
-              <div className="text-sm text-gray-600">Receita Total</div>
-            </div>
-          )}
-        </div>
-
-        {/* Chart */}
-        {renderChart()}
-
-        {/* Additional insights */}
-        {chartData.length > 0 && (
-          <div className="mt-4 p-3 bg-gray-50 rounded-lg">
-            <div className="flex items-start space-x-2">
-              <span className="text-green-600 text-sm">📈</span>
-              <div className="text-sm text-gray-700">
-                {metric === 'top-products' && (
-                  <span>
-                    <strong>{chartData[0]?.name}</strong> é o produto com maior receita: {formatCurrency(chartData[0]?.value)}
-                  </span>
-                )}
-                {metric === 'delivery-time' && (
-                  <span>
-                    <strong>{chartData.find((item: { value: number; name: string }) => item.value === Math.min(...chartData.map((d: { value: number }) => d.value)))?.name}</strong> tem o menor tempo de entrega
-                  </span>
-                )}
-                {metric === 'sales-trends' && chartData.length >= 2 && (
-                  <span>
-                    Tendência: {chartData[chartData.length - 1]?.value > chartData[chartData.length - 2]?.value ? 'Crescimento' : 'Queda'} na receita recente
-                  </span>
+      
+                {/* Chart */}
+                {renderChart()}
+      
+                {/* Additional insights */}
+                {chartData.length > 0 && (
+                  <div className="mt-4 p-3 bg-gray-50 rounded-lg">
+                    <div className="flex items-start space-x-2">
+                      <span className="text-green-600 text-sm">📈</span>
+                      <div className="text-sm text-gray-700">
+                        {metric === 'top-products' && (
+                          <span>
+                            <strong>{chartData[0]?.name}</strong> é o produto com maior receita: {formatCurrency(chartData[0]?.value)}
+                          </span>
+                        )}
+                        {metric === 'delivery-time' && (
+                          <span>
+                            <strong>{chartData.find((item: { value: number; name: string }) => item.value === Math.min(...chartData.map((d: { value: number }) => d.value)))?.name}</strong> tem o menor tempo de entrega
+                          </span>
+                        )}
+                        {metric === 'sales-trends' && chartData.length >= 2 && (
+                          <span>
+                            Tendência: {chartData[chartData.length - 1]?.value > chartData[chartData.length - 2]?.value ? 'Crescimento' : 'Queda'} na receita recente
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 )}
               </div>
             </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
-
-export default ChartWidget;
+          );
+        };
+      
+        export default ChartWidget;

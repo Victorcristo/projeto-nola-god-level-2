@@ -1,6 +1,6 @@
+import { LogOut, User, Search } from 'lucide-react';
 import React from 'react';
 import { Navigate } from 'react-router-dom';
-import { LogOut, User, Bell, Search } from 'lucide-react';
 import Sidebar from '@/components/Sidebar';
 import DashboardCanvas from '@/components/DashboardCanvas';
 import { useAuth, useDashboard } from '@/hooks';
@@ -40,38 +40,46 @@ const DashboardBuilder: React.FC = () => {
           </div>
 
           <div className="flex items-center space-x-4">
-            <button className="relative p-2 text-gray-400 hover:text-gray-600 transition-colors">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-            </button>
 
             <div className="flex items-center space-x-3">
               <div className="hidden md:block text-right">
-                <p className="text-sm font-medium text-gray-900">{user?.name}</p>
-                <p className="text-xs text-gray-500">{user?.email}</p>
+                <p className="text-base font-semibold text-gray-900 font-inter">{user?.name}</p>
+                <p className="text-xs text-gray-400 font-inter">{user?.email}</p>
               </div>
-              
               <div className="flex items-center space-x-2">
                 {user?.avatar ? (
                   <img
                     src={user.avatar}
                     alt={user.name}
-                    className="w-8 h-8 rounded-full"
+                    className="w-10 h-10 rounded-full border-2 border-[#FFB3B3] shadow-sm"
                   />
                 ) : (
-                  <div className="w-8 h-8 bg-primary-600 rounded-full flex items-center justify-center">
-                    <User className="w-4 h-4 text-white" />
+                  <div className="w-10 h-10 bg-[#FFB3B3] rounded-full flex items-center justify-center">
+                    <User className="w-5 h-5 text-white" />
                   </div>
                 )}
-                
                 <button
                   onClick={handleLogout}
-                  className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+                  className="p-2 text-[#FF6B6B] hover:bg-[#ffeaea] rounded-full transition-colors"
                   title="Logout"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-5 h-5" />
                 </button>
               </div>
+            </div>
+            <div className="flex gap-3 ml-6">
+              <button className="flex items-center gap-2 px-5 py-2 rounded-xl border border-[#FF6B6B] bg-white text-[#FF6B6B] font-semibold shadow hover:shadow-md hover:bg-[#FFF0F0] transition-all duration-150">
+                <span className="inline-block"><svg xmlns='http://www.w3.org/2000/svg' className='w-5 h-5' fill='none' viewBox='0 0 24 24' stroke='currentColor'><rect x='3' y='3' width='18' height='18' rx='2' strokeWidth='2'/><path d='M9 9h6v6H9z' strokeWidth='2'/></svg></span>
+                <span className="font-inter">Salvar</span>
+              </button>
+              <button className="flex items-center gap-2 px-5 py-2 rounded-xl border border-[#FFB3B3] bg-[#FFF0F0] text-[#FFB3B3] font-semibold shadow cursor-not-allowed opacity-60" disabled>
+                <span className="inline-block"><svg xmlns='http://www.w3.org/2000/svg' className='w-5 h-5' fill='none' viewBox='0 0 24 24' stroke='currentColor'><path d='M17 8.5a5.5 5.5 0 0 0-11 0c0 2.5 2.5 4.5 5.5 4.5s5.5-2 5.5-4.5z' strokeWidth='2'/><path d='M12 13v5m0 0l-2-2m2 2l2-2' strokeWidth='2'/></svg></span>
+                <span className="font-inter">Compartilhar</span>
+              </button>
+              <button className="flex items-center gap-2 px-5 py-2 rounded-xl border border-[#FF6B6B] bg-white text-[#FF6B6B] font-semibold shadow hover:shadow-md hover:bg-[#FFF0F0] transition-all duration-150">
+                <span className="inline-block"><svg xmlns='http://www.w3.org/2000/svg' className='w-5 h-5' fill='none' viewBox='0 0 24 24' stroke='currentColor'><path d='M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2' strokeWidth='2'/><path d='M7 10l5 5m0 0l5-5m-5 5V4' strokeWidth='2'/></svg></span>
+                <span className="font-inter">Exportar JSON</span>
+              </button>
             </div>
           </div>
         </div>
@@ -80,14 +88,15 @@ const DashboardBuilder: React.FC = () => {
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">
         {/* Sidebar */}
-  <Sidebar />
-
-        {/* Dashboard Canvas */}
-        <DashboardCanvas
-          widgets={widgets}
-          onAddWidget={addWidget}
-          onRemoveWidget={removeWidget}
-        />
+        <Sidebar />
+        {/* Painel central com grid fluido e responsivo */}
+        <div className="flex-1 flex flex-col min-h-0">
+          <DashboardCanvas
+            widgets={widgets}
+            onAddWidget={addWidget}
+            onRemoveWidget={removeWidget}
+          />
+        </div>
       </div>
 
       {/* Status Bar */}

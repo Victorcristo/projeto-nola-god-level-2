@@ -8,16 +8,14 @@ export default {
     extend: {
       colors: {
         primary: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          200: '#bfdbfe',
-          300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
-          800: '#1e40af',
-          900: '#1e3a8a',
+          DEFAULT: '#FF6B6B', // Coral
+          dark: '#e05555',
+          light: '#ffeaea',
+        },
+        nola: {
+          bg: '#F6F7F8',      // Fundo
+          text: '#1A2530',    // Texto principal
+          secondary: '#6B7280', // Texto secundário
         },
         gray: {
           50: '#f9fafb',

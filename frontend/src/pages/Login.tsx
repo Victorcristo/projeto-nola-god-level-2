@@ -4,8 +4,8 @@ import { LogIn, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/hooks';
 
 const Login = () => {
-  const [email, setEmail] = useState('admin@nola.com');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   
@@ -28,26 +28,26 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-50 to-primary-100 flex items-center justify-center p-4">
+  <div className="min-h-screen bg-gradient-to-br from-nola-bg to-primary-light flex items-center justify-center p-4">
       <div className="max-w-md w-full">
-        <div className="bg-white rounded-lg shadow-xl p-8">
+  <div className="bg-white rounded-lg shadow-xl p-8">
           {/* Header */}
           <div className="text-center mb-8">
-            <div className="mx-auto w-16 h-16 bg-primary-600 rounded-full flex items-center justify-center mb-4">
+            <div className="mx-auto w-16 h-16 rounded-full flex items-center justify-center mb-4" style={{background: '#FF6B6B'}}>
               <LogIn className="w-8 h-8 text-white" />
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">Nola Dashboard</h1>
-            <p className="text-gray-600 mt-2">Entre com suas credenciais</p>
+            <h1 className="text-2xl font-bold text-nola-text">Nola Dashboard</h1>
+            <p className="text-nola-secondary mt-2">Entre com suas credenciais</p>
           </div>
 
           {/* Demo credentials info */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+          <div className="bg-primary-light border border-primary rounded-lg p-4 mb-6">
             <div className="flex items-start">
-              <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5 mr-2 flex-shrink-0" />
+              <AlertCircle className="w-5 h-5 text-primary mt-0.5 mr-2 flex-shrink-0" />
               <div className="text-sm">
-                <p className="font-medium text-blue-800">Credenciais de Demo:</p>
-                <p className="text-blue-700">Email: admin@nola.com</p>
-                <p className="text-blue-700">Senha: admin123</p>
+                <p className="font-medium text-primary">Credenciais de Demo:</p>
+                <p className="text-primary">Email: admin@nola.com</p>
+                <p className="text-primary">Senha: admin123</p>
               </div>
             </div>
           </div>
@@ -64,7 +64,7 @@ const Login = () => {
             )}
 
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="email" className="block text-sm font-medium text-nola-secondary mb-2">
                 Email
               </label>
               <input
@@ -79,7 +79,7 @@ const Login = () => {
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="password" className="block text-sm font-medium text-nola-secondary mb-2">
                 Senha
               </label>
               <div className="relative">
@@ -88,7 +88,7 @@ const Login = () => {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="input pr-10"
+                  className="input pr-6"
                   placeholder="Sua senha"
                   required
                 />
@@ -127,7 +127,7 @@ const Login = () => {
 
           {/* Footer */}
           <div className="mt-8 text-center">
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-nola-secondary">
               Sistema de Analytics e Dashboard
             </p>
           </div>

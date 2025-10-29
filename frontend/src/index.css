@@ -1,3 +1,12 @@
+/* Oculta ícone nativo de visibilidade do Chrome/Edge/Opera no campo de senha */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear,
+input[type="password"]::-webkit-credentials-auto-fill-button,
+input[type="password"]::-webkit-input-decoration,
+input[type="password"]::-webkit-input-clear-button,
+input[type="password"]::-webkit-input-password-toggle {
+  display: none !important;
+}
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -5,32 +14,34 @@
 @layer base {
   html {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #F6F7F8;
+    color: #1A2530;
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B6B] focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-primary {
-    @apply btn bg-primary-600 text-white hover:bg-primary-700;
+    @apply btn bg-[#FF6B6B] text-white hover:bg-[#e05555];
   }
 
   .btn-secondary {
-    @apply btn bg-gray-100 text-gray-900 hover:bg-gray-200;
+    @apply btn bg-white text-[#FF6B6B] border border-[#FF6B6B] hover:bg-[#ffeaea];
   }
 
   .btn-outline {
-    @apply btn border border-gray-300 bg-white text-gray-700 hover:bg-gray-50;
+    @apply btn border border-[#FF6B6B] bg-white text-[#FF6B6B] hover:bg-[#ffeaea];
   }
 
   .card {
-    @apply bg-white rounded-lg border border-gray-200 shadow-sm;
+    @apply bg-white rounded-2xl border border-gray-200 shadow-sm;
   }
 
   .input {
-    @apply flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:cursor-not-allowed disabled:opacity-50;
+  @apply flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm placeholder:text-nola-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .widget-container {
@@ -42,10 +53,10 @@
   }
 
   .drop-zone {
-    @apply border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 hover:border-primary-400 hover:bg-primary-50 transition-colors duration-200;
+    @apply border-2 border-dashed border-gray-300 rounded-lg bg-[#F6F7F8] hover:border-[#FF6B6B] hover:bg-[#ffeaea] transition-colors duration-200;
   }
 
   .drop-zone-active {
-    @apply border-primary-500 bg-primary-100;
+    @apply border-[#FF6B6B] bg-[#ffeaea];
   }
 }

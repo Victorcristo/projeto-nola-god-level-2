@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Plus, Save, Download, Grid, Layout, Share2 } from 'lucide-react';
 import Widget from './Widget';
 import SaveDashboardModal from './SaveDashboardModal';
 import { WidgetConfig, DashboardConfig } from '../types/dashboard';
+import { Plus, Layout } from 'lucide-react';
 
 interface DashboardCanvasProps {
   widgets: WidgetConfig[];
@@ -22,7 +22,6 @@ const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
   onDashboardSaved
 }) => {
   const [isDragOver, setIsDragOver] = useState(false);
-  const [gridVisible, setGridVisible] = useState(true);
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [showShareInfo, setShowShareInfo] = useState(false);
 
@@ -62,44 +61,8 @@ const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
     }
   };
 
-  const saveLayout = () => {
-    setShowSaveModal(true);
-  };
 
-  const exportToDashboard = () => {
-    const config: DashboardConfig = {
-      name: currentDashboard?.name || `Dashboard ${new Date().toLocaleDateString()}`,
-      description: currentDashboard?.description || 'Dashboard criado no builder',
-      widgets,
-      layout: { columns: 12, rows: 8 },
-      settings: {
-        autoRefresh: true,
-        refreshInterval: 300,
-        theme: 'light',
-        isPublic: false
-      }
-    };
 
-    // Gerar JSON para download
-    const dataStr = JSON.stringify(config, null, 2);
-    const dataBlob = new Blob([dataStr], { type: 'application/json' });
-    const url = URL.createObjectURL(dataBlob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `dashboard-config-${new Date().toISOString().split('T')[0]}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
-  const shareCurrentDashboard = () => {
-    if (currentDashboard?.id) {
-      setShowShareInfo(true);
-    } else {
-      alert('Salve o dashboard primeiro para poder compartilhá-lo');
-    }
-  };
 
   const handleDashboardSaved = (dashboardId: string) => {
     setShowSaveModal(false);
@@ -110,70 +73,13 @@ const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
 
   return (
     <div className="flex-1 h-full bg-gray-50 relative overflow-auto">
-      {/* Toolbar */}
-      <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <h1 className="text-xl font-semibold text-gray-900">Dashboard Builder</h1>
-            <div className="flex items-center space-x-2">
-              <span className="text-sm text-gray-500">{widgets.length} widgets</span>
-            </div>
-          </div>
-          
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setGridVisible(!gridVisible)}
-              className={`btn-outline ${gridVisible ? 'bg-primary-50 border-primary-300' : ''}`}
-              title="Toggle Grid"
-            >
-              <Grid className="w-4 h-4" />
-            </button>
-            
-            <button
-              onClick={saveLayout}
-              className="btn-outline"
-              title="Salvar Dashboard"
-            >
-              <Save className="w-4 h-4 mr-2" />
-              {currentDashboard?.id ? 'Atualizar' : 'Salvar'}
-            </button>
-            
-            <button
-              onClick={shareCurrentDashboard}
-              className="btn-outline"
-              title="Compartilhar Dashboard"
-              disabled={!currentDashboard?.id}
-            >
-              <Share2 className="w-4 h-4 mr-2" />
-              Compartilhar
-            </button>
-            
-            <button
-              onClick={exportToDashboard}
-              className="btn-outline"
-              title="Exportar Configuração"
-            >
-              <Download className="w-4 h-4 mr-2" />
-              Exportar JSON
-            </button>
-          </div>
-        </div>
-      </div>
 
       {/* Canvas */}
       <div
-        className={`relative min-h-full p-6 ${isDragOver ? 'bg-primary-50' : ''} ${
-          gridVisible ? 'bg-grid-pattern' : ''
-        }`}
+        className={`relative min-h-full p-6 ${isDragOver ? 'bg-primary-50' : ''}`}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        style={{
-          backgroundImage: gridVisible
-            ? 'radial-gradient(circle, #e5e7eb 1px, transparent 1px)'
-            : undefined,
-          backgroundSize: gridVisible ? '20px 20px' : undefined,
-        }}
       >
         {/* Drop Zone Indicator */}
         {isDragOver && (

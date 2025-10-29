@@ -5,6 +5,7 @@ Main application entry point that configures and starts the FastAPI server.
 Includes middleware, CORS, API routers, and application lifecycle events.
 """
 
+from app.api.routes import auth
 import logging
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
@@ -93,6 +94,11 @@ async def global_exception_handler(request, exc):
 
 
 # Include API routers
+app.include_router(
+    auth.router,
+    prefix="/api/v1/auth",
+    tags=["Auth"]
+)
 app.include_router(
     health.router,
     prefix="/api/v1",

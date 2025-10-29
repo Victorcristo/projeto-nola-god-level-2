@@ -100,16 +100,18 @@ const Sidebar: React.FC = () => {
   ];
 
   const handleDragStart = (e: React.DragEvent, widget: any) => {
-    e.dataTransfer.setData('application/json', JSON.stringify(widget));
-    e.dataTransfer.effectAllowed = 'copy';
+  // Serializa apenas os dados simples do widget, sem elementos React
+  const { id, name, type, description, config } = widget;
+  e.dataTransfer.setData('application/json', JSON.stringify({ id, name, type, description, config }));
+  e.dataTransfer.effectAllowed = 'copy';
   };
 
   return (
     <div className="w-80 bg-white border-r border-gray-200 h-full overflow-y-auto">
       <div className="p-6">
         <div className="flex items-center mb-6">
-          <Settings className="w-6 h-6 text-primary-600 mr-2" />
-          <h2 className="text-lg font-semibold text-gray-900">Componentes</h2>
+          <Settings className="w-6 h-6 text-primary mr-2" />
+          <h2 className="text-lg font-semibold text-primary">Componentes</h2>
         </div>
 
         <div className="space-y-3">
@@ -121,7 +123,7 @@ const Sidebar: React.FC = () => {
               className="group p-4 border border-gray-200 rounded-lg cursor-grab hover:border-primary-300 hover:shadow-sm transition-all duration-200 active:cursor-grabbing"
             >
               <div className="flex items-start space-x-3">
-                <div className="flex-shrink-0 p-2 bg-primary-50 rounded-lg group-hover:bg-primary-100 transition-colors">
+                <div className="flex-shrink-0 p-2 bg-primary-light rounded-lg group-hover:bg-primary transition-colors">
                   {widget.icon}
                 </div>
                 <div className="flex-1 min-w-0">

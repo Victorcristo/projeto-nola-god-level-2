@@ -181,7 +181,7 @@ const SaveDashboardModal: React.FC<SaveDashboardModalProps> = ({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
               placeholder="Ex: Dashboard de Vendas"
               required
             />
@@ -194,7 +194,7 @@ const SaveDashboardModal: React.FC<SaveDashboardModalProps> = ({
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
               rows={3}
               placeholder="Descreva o propósito deste dashboard..."
             />
@@ -206,7 +206,7 @@ const SaveDashboardModal: React.FC<SaveDashboardModalProps> = ({
               id="isPublic"
               checked={isPublic}
               onChange={(e) => setIsPublic(e.target.checked)}
-              className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+              className="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded"
             />
             <label htmlFor="isPublic" className="ml-2 block text-sm text-gray-900">
               Dashboard público (visível para todos)
@@ -221,7 +221,7 @@ const SaveDashboardModal: React.FC<SaveDashboardModalProps> = ({
               type="text"
               value={sharedEmails}
               onChange={(e) => setSharedEmails(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
               placeholder="usuario1@email.com, usuario2@email.com"
             />
           </div>
@@ -230,7 +230,7 @@ const SaveDashboardModal: React.FC<SaveDashboardModalProps> = ({
             <button
               type="submit"
               disabled={loading || !name.trim()}
-              className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 disabled:opacity-50"
+              className="w-full bg-primary text-white py-2 px-4 rounded-md hover:bg-primary-dark disabled:opacity-50"
             >
               {loading ? 'Salvando...' : (isEditing ? 'Atualizar' : 'Salvar Dashboard')}
             </button>
@@ -290,7 +290,7 @@ const SaveDashboardModal: React.FC<SaveDashboardModalProps> = ({
               />
               <button
                 onClick={() => copyToClipboard(shareUrl)}
-                className="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+                  className="px-3 py-2 bg-primary text-white rounded-md hover:bg-primary-dark text-sm"
               >
                 📋 Copiar
               </button>
@@ -303,8 +303,8 @@ const SaveDashboardModal: React.FC<SaveDashboardModalProps> = ({
 
         {/* Informações do dashboard */}
         <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-          <h4 className="font-medium text-blue-900 mb-2">📊 Resumo do Dashboard</h4>
-          <div className="text-sm text-blue-700 space-y-1">
+          <h4 className="font-medium text-primary mb-2">📊 Resumo do Dashboard</h4>
+          <div className="text-sm text-primary space-y-1">
             <p>• {widgets.length} widget(s) configurado(s)</p>
             <p>• Última atualização: {new Date().toLocaleString('pt-BR')}</p>
             {isEditing && dashboardConfig.created_at && (

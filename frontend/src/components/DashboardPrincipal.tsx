@@ -26,25 +26,25 @@ const metricCards = [
     title: "Receita Total",
     value: "R$ 245.780",
     change: 12.5,
-    icon: <DollarSign className="w-5 h-5 text-gray-400" />,
+    icon: <DollarSign className="w-5 h-5 text-[#FF6B6B]" />,
   },
   {
     title: "Pedidos",
     value: "1.320",
     change: -3.2,
-    icon: <ShoppingCart className="w-5 h-5 text-gray-400" />,
+    icon: <ShoppingCart className="w-5 h-5 text-[#FF6B6B]" />,
   },
   {
     title: "Clientes",
     value: "890",
     change: 5.8,
-    icon: <Users className="w-5 h-5 text-gray-400" />,
+    icon: <Users className="w-5 h-5 text-[#FF6B6B]" />,
   },
   {
     title: "Ticket Médio",
     value: "R$ 186,20",
     change: 2.1,
-    icon: <DollarSign className="w-5 h-5 text-gray-400" />,
+    icon: <DollarSign className="w-5 h-5 text-[#FF6B6B]" />,
   },
 ];
 
@@ -95,19 +95,19 @@ const Card = ({ title, children, legend }: { title: string; children: React.Reac
 
 const DashboardPrincipal: React.FC = () => {
   return (
-    <div className="min-h-screen bg-gray-50 font-inter p-6">
+    <div className="min-h-screen bg-[#F6F7F8] font-inter p-6">
       {/* Cabeçalho */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Dashboard Principal</h1>
-          <p className="text-gray-500 mt-1">Visão geral das suas vendas e métricas</p>
+          <h1 className="text-2xl font-bold text-[#1A2530]">Dashboard Principal</h1>
+          <p className="text-[#6B7280] mt-1">Visão geral das suas vendas e métricas</p>
         </div>
         <div className="flex gap-2">
-          <button className="inline-flex items-center gap-2 bg-primary-600 text-white px-4 py-2 rounded-lg shadow-sm hover:bg-primary-700 transition">
+          <button className="inline-flex items-center gap-2 bg-[#FF6B6B] text-white px-4 py-2 rounded-lg shadow-sm hover:bg-[#e05555] transition">
             <Plus className="w-4 h-4" />
             Criar Dashboard
           </button>
-          <button className="inline-flex items-center gap-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg shadow-sm hover:bg-gray-200 transition">
+          <button className="inline-flex items-center gap-2 bg-white text-[#FF6B6B] border border-[#FF6B6B] px-4 py-2 rounded-lg shadow-sm hover:bg-[#ffeaea] transition">
             <Share2 className="w-4 h-4" />
             Compartilhar
           </button>
@@ -118,25 +118,25 @@ const DashboardPrincipal: React.FC = () => {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Cards de métricas */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6 lg:col-span-2">
-          {metricCards.map((card, idx) => {
+          {metricCards.map((card) => {
             const isUp = card.change >= 0;
             return (
               <Card key={card.title} title={card.title}>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-3xl font-bold text-gray-900">{card.value}</span>
+                  <span className="text-3xl font-bold text-[#1A2530]">{card.value}</span>
                   {card.icon}
                 </div>
                 <div className="flex items-center gap-2">
                   {isUp ? (
-                    <TrendingUp className="w-4 h-4 text-[#10B981]" />
+                    <TrendingUp className="w-4 h-4 text-primary" />
                   ) : (
                     <TrendingDown className="w-4 h-4 text-[#EF4444]" />
                   )}
-                  <span className={`font-medium ${isUp ? 'text-[#10B981]' : 'text-[#EF4444]'}`}>
+                  <span className={`font-medium ${isUp ? 'text-primary' : 'text-[#EF4444]'}`}>
                     {isUp ? '+' : '-'}
                     {Math.abs(card.change)}%
                   </span>
-                  <span className="text-xs text-gray-500 ml-2">vs. mês anterior</span>
+                  <span className="text-xs text-nola-secondary ml-2">vs. mês anterior</span>
                 </div>
               </Card>
             );
@@ -148,10 +148,10 @@ const DashboardPrincipal: React.FC = () => {
           <ResponsiveContainer width="100%" height={220}>
             <LineChart data={receitaMensal}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="mes" />
-              <YAxis />
+              <XAxis dataKey="mes" stroke="#6B7280" />
+              <YAxis stroke="#6B7280" />
               <Tooltip formatter={(value: number) => [`R$ ${value.toLocaleString('pt-BR')}`, 'Receita']} />
-              <Line type="monotone" dataKey="receita" stroke="#10B981" strokeWidth={3} dot={false} />
+              <Line type="monotone" dataKey="receita" stroke="#FF6B6B" strokeWidth={3} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </Card>
@@ -161,10 +161,10 @@ const DashboardPrincipal: React.FC = () => {
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={pedidosPorDia}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="dia" />
-              <YAxis />
+              <XAxis dataKey="dia" stroke="#6B7280" />
+              <YAxis stroke="#6B7280" />
               <Tooltip formatter={(value: number) => [`${value}`, 'Pedidos']} />
-              <Bar dataKey="pedidos" fill="#3B82F6" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="pedidos" fill="#FF6B6B" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </Card>
@@ -174,10 +174,10 @@ const DashboardPrincipal: React.FC = () => {
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={produtosMaisVendidos} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis type="number" />
-              <YAxis dataKey="produto" type="category" width={120} />
+              <XAxis type="number" stroke="#6B7280" />
+              <YAxis dataKey="produto" type="category" width={120} stroke="#6B7280" />
               <Tooltip formatter={(value: number) => [`${value}`, 'Vendas']} />
-              <Bar dataKey="vendas" fill="#F59E0B" radius={[0, 6, 6, 0]} />
+              <Bar dataKey="vendas" fill="#FF6B6B" radius={[0, 6, 6, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </Card>
