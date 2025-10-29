@@ -120,6 +120,39 @@ python scripts/generate_data.py --rows 1000000 --months 24 --stores 10 --channel
 - `--stores`: Número de lojas a gerar (padrão: 5)
 - `--channels`: Número de canais de venda a gerar (padrão: 5)
 
+#### 3.3 Aplicar Otimizações de Performance
+
+Para melhorar a performance das queries de analytics, aplique os índices e materialized views:
+
+```bash
+# Via PowerShell (Windows)
+cd database
+.\apply-optimizations.ps1
+
+# Via Bash (Linux/Mac)
+cd database
+chmod +x apply-optimizations.sh
+./apply-optimizations.sh
+
+# Ou manualmente via Docker
+docker cp database/optimizations.sql nola-postgres:/optimizations.sql
+docker exec -it nola-postgres psql -U postgres -d nola_db -f /optimizations.sql
+```
+
+**Otimizações Incluídas:**
+- `sales_date_idx` - Índice para consultas por data
+- `sales_channel_idx` - Índice para análises por canal  
+- `sales_store_idx` - Índice para análises por loja
+- `mv_sales_daily` - Materialized view com agregações diárias
+- `mv_customer_summary` - Materialized view de resumo de clientes
+- Índices compostos para patterns comuns de consulta
+
+**Atualizar Materialized Views:**
+```sql
+-- Execute periodicamente para manter dados atualizados
+SELECT safe_refresh_analytics_views();
+```
+
 ### 4. Acessar a Aplicação
 
 Após todos os serviços estarem rodando:
@@ -154,9 +187,12 @@ docker-compose restart backend
 - `GET /api/v1/sales/analytics/summary` - Analytics de vendas
 - `GET /api/v1/products` - Listar produtos
 - `GET /api/v1/customers` - Listar clientes
+
+**Endpoints de Analytics Avançados:**
 - `GET /api/v1/analytics/top-products` - Top produtos por receita 🆕
-- `GET /api/v1/analytics/top-products/by-category` - Top produtos por categoria 🆕
-- `GET /api/v1/analytics/products/performance-trends` - Tendências de performance 🆕
+- `GET /api/v1/analytics/delivery-time` - Tempo médio de entrega por região 🆕
+- `GET /api/v1/analytics/inactive-customers` - Clientes inativos com potencial 🆕  
+- `GET /api/v1/analytics/sales-trends` - Tendências de vendas com comparação 🆕
 
 #### Frontend (React)
 

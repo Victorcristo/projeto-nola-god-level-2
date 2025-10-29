@@ -125,9 +125,7 @@ CREATE TABLE IF NOT EXISTS sales_summary (
 );
 
 -- Create indexes for better performance
-CREATE INDEX IF NOT EXISTS idx_sales_date ON sales(sale_date);
-CREATE INDEX IF NOT EXISTS idx_sales_store ON sales(store_id);
-CREATE INDEX IF NOT EXISTS idx_sales_channel ON sales(channel_id);
+-- Basic indexes for foreign keys and common queries
 CREATE INDEX IF NOT EXISTS idx_sales_customer ON sales(customer_id);
 CREATE INDEX IF NOT EXISTS idx_sale_items_sale ON sale_items(sale_id);
 CREATE INDEX IF NOT EXISTS idx_sale_items_product ON sale_items(product_id);
@@ -135,6 +133,14 @@ CREATE INDEX IF NOT EXISTS idx_stores_code ON stores(store_code);
 CREATE INDEX IF NOT EXISTS idx_products_code ON products(product_code);
 CREATE INDEX IF NOT EXISTS idx_customers_code ON customers(customer_code);
 CREATE INDEX IF NOT EXISTS idx_sales_summary_date ON sales_summary(summary_date);
+
+-- Specific analytics indexes (as requested)
+CREATE INDEX IF NOT EXISTS sales_date_idx ON sales(sale_date);
+CREATE INDEX IF NOT EXISTS sales_channel_idx ON sales(channel_id);
+CREATE INDEX IF NOT EXISTS sales_store_idx ON sales(store_id);
+
+-- Note: Additional performance optimizations and materialized views 
+-- are available in database/optimizations.sql
 
 -- Create triggers for updated_at timestamps
 CREATE OR REPLACE FUNCTION update_updated_at_column()
