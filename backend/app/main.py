@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import health, stores, sales, products, customers
+from app.api.routes import health, stores, sales, products, customers, analytics
 from app.core.config import settings
 from app.db.connection import database
 
@@ -121,6 +121,12 @@ app.include_router(
     customers.router,
     prefix="/api/v1/customers",
     tags=["Customers"]
+)
+
+app.include_router(
+    analytics.router,
+    prefix="/api/v1/analytics",
+    tags=["Analytics"]
 )
 
 

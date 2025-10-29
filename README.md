@@ -154,6 +154,9 @@ docker-compose restart backend
 - `GET /api/v1/sales/analytics/summary` - Analytics de vendas
 - `GET /api/v1/products` - Listar produtos
 - `GET /api/v1/customers` - Listar clientes
+- `GET /api/v1/analytics/top-products` - Top produtos por receita 🆕
+- `GET /api/v1/analytics/top-products/by-category` - Top produtos por categoria 🆕
+- `GET /api/v1/analytics/products/performance-trends` - Tendências de performance 🆕
 
 #### Frontend (React)
 

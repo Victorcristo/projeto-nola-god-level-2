@@ -229,6 +229,61 @@ class SalesAnalytics(BaseModel):
     top_stores: List[TopStore]
 
 
+# Top Products Analytics models
+class TopProductsRequest(BaseModel):
+    """Request model for top products analytics."""
+    start_date: Optional[date] = Field(
+        None, description="Start date for analysis (YYYY-MM-DD)")
+    end_date: Optional[date] = Field(
+        None, description="End date for analysis (YYYY-MM-DD)")
+    channel: Optional[str] = Field(None, description="Sales channel filter")
+    store_id: Optional[int] = Field(None, description="Store ID filter")
+    limit: int = Field(
+        10, ge=1, le=100, description="Number of top products to return")
+
+    @validator('end_date')
+    def end_date_must_be_after_start_date(cls, v, values):
+        """Validate that end_date is after start_date."""
+        if 'start_date' in values and values['start_date'] and v:
+            if v < values['start_date']:
+                raise ValueError('end_date must be after start_date')
+        return v
+
+
+class TopProduct(BaseModel):
+    """Top product analytics model."""
+    product_id: int
+    product_code: str
+    product_name: str
+    category: Optional[str] = None
+    brand: Optional[str] = None
+    total_orders: int = Field(...,
+                              description="Total number of orders containing this product")
+    total_quantity: int = Field(..., description="Total quantity sold")
+    total_revenue: Decimal = Field(..., description="Total revenue generated")
+    avg_price: Decimal = Field(..., description="Average selling price")
+    avg_order_quantity: Decimal = Field(...,
+                                        description="Average quantity per order")
+
+    class Config:
+        json_encoders = {
+            Decimal: lambda v: float(v)
+        }
+
+
+class TopProductsResponse(BaseModel):
+    """Response model for top products analytics."""
+    data: List[TopProduct]
+    filters: TopProductsRequest
+    total_products_analyzed: int
+    analysis_period: Optional[str] = None
+
+    class Config:
+        json_encoders = {
+            Decimal: lambda v: float(v)
+        }
+
+
 # Health check models
 class HealthCheck(BaseModel):
     """Health check response model."""
