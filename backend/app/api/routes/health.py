@@ -9,10 +9,12 @@ import logging
 from datetime import datetime
 from typing import Dict, Any
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, status, Depends
 from fastapi.responses import JSONResponse
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import text
 
-from app.db.connection import database
+from app.db.connection import database, get_db
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
@@ -86,36 +88,55 @@ async def health_check() -> Dict[str, Any]:
 
 
 @router.get("/health/database", summary="Database Health Check")
-async def database_health_check() -> Dict[str, Any]:
+async def database_health_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
     """
-    Specific database health check endpoint.
+    Specific database health check endpoint using SQLAlchemy session.
+
+    Args:
+        db: Database session injected via dependency
 
     Returns:
         dict: Database-specific health information
     """
     try:
-        db_healthy = await database.health_check()
+        # Test database connection with SQLAlchemy session
+        result = await db.execute(text("SELECT 1 as test"))
+        test_result = result.fetchone()
 
-        if not db_healthy:
+        if not test_result or test_result[0] != 1:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Database is not healthy"
+                detail="Database connection test failed"
             )
 
-        # Get additional database info
-        db_info = await database.execute_one(
-            "SELECT version() as version, current_database() as database, current_user as user"
+        # Get additional database info using SQLAlchemy
+        db_info_result = await db.execute(
+            text(
+                "SELECT version() as version, current_database() as database, current_user as user")
         )
+        db_info_row = db_info_result.fetchone()
+        db_info = dict(db_info_row._mapping) if db_info_row else {}
+
+        # Get connection pool info from the engine
+        engine_info = {}
+        if database.engine:
+            pool = database.engine.pool
+            engine_info = {
+                "pool_size": getattr(pool, 'size', lambda: 'N/A')(),
+                "checked_in": getattr(pool, 'checkedin', lambda: 'N/A')(),
+                "checked_out": getattr(pool, 'checkedout', lambda: 'N/A')(),
+                "overflow": getattr(pool, 'overflow', lambda: 'N/A')(),
+                "invalid": getattr(pool, 'invalid', lambda: 'N/A')(),
+            }
 
         return {
             "status": "healthy",
             "timestamp": datetime.utcnow().isoformat(),
             "connection_pool": {
-                "available": database.pool is not None,
-                "min_size": 5 if database.pool else 0,
-                "max_size": 20 if database.pool else 0
+                "available": database.session_maker is not None,
+                "engine_info": engine_info
             },
-            "database_info": db_info or {}
+            "database_info": db_info
         }
 
     except Exception as e:
