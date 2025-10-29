@@ -58,12 +58,12 @@ services:
   frontend:
     build:
       context: ./frontend
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.dev
     container_name: nola-frontend
     restart: unless-stopped
     environment:
-      VITE_API_URL: http://localhost:8000
-      VITE_APP_TITLE: "Nola God Level 2"
+      VITE_API_URL: http://localhost:8000/api/v1
+      VITE_APP_TITLE: "Nola Dashboard"
       NODE_ENV: development
     ports:
       - "5173:5173"
@@ -77,6 +77,12 @@ services:
     command: npm run dev -- --host 0.0.0.0 --port 5173
     stdin_open: true
     tty: true
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5173/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
 networks:
   nola-network:
