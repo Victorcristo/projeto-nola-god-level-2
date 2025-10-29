@@ -284,6 +284,114 @@ class TopProductsResponse(BaseModel):
         }
 
 
+# Delivery Time Analytics models
+class DeliveryTimeByRegion(BaseModel):
+    """Delivery time analytics by region model."""
+    region: str = Field(..., description="Region name (city or state)")
+    total_deliveries: int = Field(...,
+                                  description="Total number of deliveries")
+    avg_delivery_days: Decimal = Field(...,
+                                       description="Average delivery time in days")
+    min_delivery_days: int = Field(...,
+                                   description="Minimum delivery time in days")
+    max_delivery_days: int = Field(...,
+                                   description="Maximum delivery time in days")
+    median_delivery_days: Decimal = Field(...,
+                                          description="Median delivery time in days")
+
+    class Config:
+        json_encoders = {
+            Decimal: lambda v: float(v)
+        }
+
+
+class DeliveryTimeResponse(BaseModel):
+    """Response model for delivery time analytics."""
+    data: List[DeliveryTimeByRegion]
+    analysis_period: str
+    total_deliveries_analyzed: int
+    overall_avg_delivery_days: Decimal
+
+    class Config:
+        json_encoders = {
+            Decimal: lambda v: float(v)
+        }
+
+
+# Inactive Customers Analytics models
+class InactiveCustomer(BaseModel):
+    """Inactive customer model."""
+    customer_id: int
+    customer_code: str
+    customer_name: str = Field(..., description="Full customer name")
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    city: Optional[str] = None
+    state: Optional[str] = None
+    total_orders: int = Field(..., description="Total historical orders")
+    total_spent: Decimal = Field(..., description="Total amount spent")
+    avg_order_value: Decimal = Field(..., description="Average order value")
+    last_purchase_date: date = Field(..., description="Date of last purchase")
+    days_since_last_purchase: int = Field(...,
+                                          description="Days since last purchase")
+    customer_segment: str = Field(..., description="Customer value segment")
+
+    class Config:
+        json_encoders = {
+            Decimal: lambda v: float(v)
+        }
+
+
+class InactiveCustomersResponse(BaseModel):
+    """Response model for inactive customers analytics."""
+    data: List[InactiveCustomer]
+    total_inactive_customers: int
+    analysis_criteria: dict
+    segments_summary: dict
+
+    class Config:
+        json_encoders = {
+            Decimal: lambda v: float(v)
+        }
+
+
+# Sales Trends Analytics models
+class DailySalesTrend(BaseModel):
+    """Daily sales trend model."""
+    date: date
+    channel_code: str
+    channel_name: str
+    daily_revenue: Decimal = Field(..., description="Revenue for the day")
+    daily_orders: int = Field(..., description="Number of orders for the day")
+    avg_ticket_size: Decimal = Field(...,
+                                     description="Average order value for the day")
+
+    class Config:
+        json_encoders = {
+            Decimal: lambda v: float(v)
+        }
+
+
+class PeriodComparison(BaseModel):
+    """Period comparison model."""
+    current_period: dict = Field(..., description="Current period metrics")
+    previous_period: dict = Field(..., description="Previous period metrics")
+    growth_metrics: dict = Field(..., description="Growth and change metrics")
+
+
+class SalesTrendsResponse(BaseModel):
+    """Response model for sales trends analytics."""
+    current_period_trends: List[DailySalesTrend]
+    previous_period_trends: List[DailySalesTrend]
+    period_comparison: PeriodComparison
+    analysis_info: dict
+
+    class Config:
+        json_encoders = {
+            Decimal: lambda v: float(v)
+        }
+
+
 # Health check models
 class HealthCheck(BaseModel):
     """Health check response model."""
