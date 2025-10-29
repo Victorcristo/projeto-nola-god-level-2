@@ -77,15 +77,31 @@ docker exec -i nola-postgres psql -U postgres -d nola_db < database/database-sch
 
 #### 3.2 Popular a Base de Dados
 
-Execute o script para gerar dados de teste:
+Execute o script para gerar dados de teste com os parâmetros desejados:
 
 ```bash
-# Instalar dependências Python (se necessário)
+# Instalar dependências Python
 pip install -r requirements.txt
 
-# Gerar 500.000 registros
-python scripts/generate_data.py --rows 500000
+# Copiar arquivo de ambiente (ajustar conforme necessário)
+cp .env.example .env
+
+# Gerar 500.000 registros (conforme solicitado)
+python scripts/generate_data.py --rows 500000 --months 12 --stores 5 --channels 5
+
+# Outros exemplos:
+# Gerar 100.000 registros para 6 meses
+python scripts/generate_data.py --rows 100000 --months 6 --stores 3 --channels 3
+
+# Gerar 1 milhão de registros para 24 meses
+python scripts/generate_data.py --rows 1000000 --months 24 --stores 10 --channels 8
 ```
+
+**Parâmetros disponíveis:**
+- `--rows`: Número de vendas a gerar (padrão: 100.000)
+- `--months`: Meses de histórico a partir de hoje (padrão: 12)
+- `--stores`: Número de lojas a gerar (padrão: 5)
+- `--channels`: Número de canais de venda a gerar (padrão: 5)
 
 ### 4. Acessar a Aplicação
 
@@ -239,8 +255,11 @@ docker system prune -a
 
 ### Scripts Disponíveis
 
-- `generate_data.py`: Gera dados de teste para o banco
-- `database-schema.sql`: Schema inicial do banco de dados
+- `generate_data.py`: Gera dados de teste realísticos para o banco
+  - Suporte a parâmetros: `--rows`, `--months`, `--stores`, `--channels`
+  - Gera lojas, canais de venda, produtos, clientes e vendas
+  - Dados consistentes com o schema do banco
+- `database-schema.sql`: Schema completo do banco de dados com triggers e índices
 
 ## Contribuição
 

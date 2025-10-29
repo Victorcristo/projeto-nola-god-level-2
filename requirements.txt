@@ -1,0 +1,11 @@
+# Requirements for data generation script
+# Install with: pip install -r requirements.txt
+
+# Database connectivity
+psycopg2-binary==2.9.9
+
+# Data generation
+Faker==20.1.0
+
+# Environment variables
+python-dotenv==1.0.0
