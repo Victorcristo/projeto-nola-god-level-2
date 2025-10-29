@@ -1,0 +1,245 @@
+"""
+Pydantic models for API request/response validation.
+
+This module contains all Pydantic models used for data validation,
+serialization, and API documentation.
+"""
+
+from datetime import datetime, date, time
+from decimal import Decimal
+from typing import Optional, List
+from pydantic import BaseModel, EmailStr, validator, Field
+
+
+# Base models
+class BaseModelWithTimestamps(BaseModel):
+    """Base model with timestamp fields."""
+    created_at: datetime
+    updated_at: datetime
+
+
+# Store models
+class StoreBase(BaseModel):
+    """Base store model."""
+    store_code: str = Field(..., max_length=20)
+    name: str = Field(..., max_length=100)
+    address: Optional[str] = None
+    city: Optional[str] = Field(None, max_length=50)
+    state: Optional[str] = Field(None, max_length=20)
+    country: str = Field(default="Brazil", max_length=50)
+    postal_code: Optional[str] = Field(None, max_length=10)
+    manager_name: Optional[str] = Field(None, max_length=100)
+    phone: Optional[str] = Field(None, max_length=20)
+    email: Optional[EmailStr] = None
+
+
+class StoreCreate(StoreBase):
+    """Store creation model."""
+    pass
+
+
+class StoreUpdate(BaseModel):
+    """Store update model."""
+    name: Optional[str] = Field(None, max_length=100)
+    address: Optional[str] = None
+    city: Optional[str] = Field(None, max_length=50)
+    state: Optional[str] = Field(None, max_length=20)
+    manager_name: Optional[str] = Field(None, max_length=100)
+    phone: Optional[str] = Field(None, max_length=20)
+    email: Optional[EmailStr] = None
+
+
+class Store(StoreBase, BaseModelWithTimestamps):
+    """Complete store model."""
+    id: int
+
+    class Config:
+        orm_mode = True
+
+
+# Sales Channel models
+class SalesChannelBase(BaseModel):
+    """Base sales channel model."""
+    channel_code: str = Field(..., max_length=20)
+    name: str = Field(..., max_length=50)
+    description: Optional[str] = None
+    commission_rate: Decimal = Field(default=0.0000, ge=0, le=1)
+    is_active: bool = Field(default=True)
+
+
+class SalesChannel(SalesChannelBase, BaseModelWithTimestamps):
+    """Complete sales channel model."""
+    id: int
+
+    class Config:
+        orm_mode = True
+
+
+# Product models
+class ProductBase(BaseModel):
+    """Base product model."""
+    product_code: str = Field(..., max_length=50)
+    name: str = Field(..., max_length=200)
+    description: Optional[str] = None
+    category: Optional[str] = Field(None, max_length=50)
+    brand: Optional[str] = Field(None, max_length=50)
+    unit_price: Decimal = Field(..., gt=0)
+    cost_price: Optional[Decimal] = Field(None, ge=0)
+    barcode: Optional[str] = Field(None, max_length=50)
+    weight: Optional[Decimal] = Field(None, ge=0)
+    dimensions: Optional[str] = Field(None, max_length=50)
+    is_active: bool = Field(default=True)
+
+
+class Product(ProductBase, BaseModelWithTimestamps):
+    """Complete product model."""
+    id: int
+
+    class Config:
+        orm_mode = True
+
+
+# Customer models
+class CustomerBase(BaseModel):
+    """Base customer model."""
+    customer_code: str = Field(..., max_length=20)
+    first_name: str = Field(..., max_length=50)
+    last_name: str = Field(..., max_length=50)
+    email: Optional[EmailStr] = None
+    phone: Optional[str] = Field(None, max_length=20)
+    date_of_birth: Optional[date] = None
+    gender: Optional[str] = Field(None, max_length=10)
+    address: Optional[str] = None
+    city: Optional[str] = Field(None, max_length=50)
+    state: Optional[str] = Field(None, max_length=20)
+    postal_code: Optional[str] = Field(None, max_length=10)
+    registration_date: date = Field(default_factory=date.today)
+    is_active: bool = Field(default=True)
+
+
+class Customer(CustomerBase, BaseModelWithTimestamps):
+    """Complete customer model."""
+    id: int
+
+    class Config:
+        orm_mode = True
+
+
+# Sale models
+class SaleItemBase(BaseModel):
+    """Base sale item model."""
+    product_id: int
+    quantity: int = Field(..., gt=0)
+    unit_price: Decimal = Field(..., gt=0)
+    discount_amount: Decimal = Field(default=0.00, ge=0)
+    total_amount: Decimal = Field(..., ge=0)
+
+
+class SaleItem(SaleItemBase):
+    """Complete sale item model."""
+    id: int
+    sale_id: int
+    created_at: datetime
+
+    class Config:
+        orm_mode = True
+
+
+class SaleBase(BaseModel):
+    """Base sale model."""
+    sale_code: str = Field(..., max_length=30)
+    store_id: int
+    channel_id: int
+    customer_id: int
+    sale_date: date
+    sale_time: Optional[time] = None
+    total_amount: Decimal = Field(..., ge=0)
+    discount_amount: Decimal = Field(default=0.00, ge=0)
+    tax_amount: Decimal = Field(default=0.00, ge=0)
+    net_amount: Decimal = Field(..., ge=0)
+    payment_method: Optional[str] = Field(None, max_length=20)
+    payment_status: str = Field(default="completed", max_length=20)
+    notes: Optional[str] = None
+
+
+class SaleCreate(SaleBase):
+    """Sale creation model."""
+    items: List[SaleItemBase] = Field(..., min_items=1)
+
+
+class Sale(SaleBase, BaseModelWithTimestamps):
+    """Complete sale model."""
+    id: int
+    items: Optional[List[SaleItem]] = None
+
+    class Config:
+        orm_mode = True
+
+
+# Response models
+class PaginatedResponse(BaseModel):
+    """Paginated response model."""
+    total: int
+    skip: int
+    limit: int
+
+
+class StoreListResponse(PaginatedResponse):
+    """Store list response model."""
+    data: List[Store]
+
+
+class ProductListResponse(PaginatedResponse):
+    """Product list response model."""
+    data: List[Product]
+
+
+class CustomerListResponse(PaginatedResponse):
+    """Customer list response model."""
+    data: List[Customer]
+
+
+class SaleListResponse(PaginatedResponse):
+    """Sale list response model."""
+    data: List[Sale]
+
+
+# Analytics models
+class SalesSummary(BaseModel):
+    """Sales analytics summary model."""
+    total_sales: int
+    total_revenue: Decimal
+    avg_ticket_size: Decimal
+    unique_customers: int
+    active_stores: int
+
+
+class TopStore(BaseModel):
+    """Top performing store model."""
+    store_id: int
+    name: str
+    revenue: Decimal
+    transactions: int
+
+
+class SalesAnalytics(BaseModel):
+    """Sales analytics response model."""
+    period_days: int
+    summary: SalesSummary
+    top_stores: List[TopStore]
+
+
+# Health check models
+class HealthCheck(BaseModel):
+    """Health check response model."""
+    status: str
+    timestamp: datetime
+    version: str
+    service: str
+    environment: str
+
+
+class DatabaseHealth(BaseModel):
+    """Database health check model."""
+    status: str
+    connection_pool: str

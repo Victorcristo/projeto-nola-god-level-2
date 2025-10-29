@@ -13,12 +13,29 @@ Este projeto é uma aplicação full-stack com backend em FastAPI, frontend em R
 ```
 projeto-nola-god-level-2/
 ├── backend/                # API FastAPI
+│   ├── app/
+│   │   ├── main.py        # Aplicação principal
+│   │   ├── api/
+│   │   │   └── routes/    # Endpoints da API
+│   │   │       ├── health.py
+│   │   │       ├── stores.py
+│   │   │       ├── sales.py
+│   │   │       ├── products.py
+│   │   │       └── customers.py
+│   │   ├── core/
+│   │   │   └── config.py  # Configurações
+│   │   ├── db/
+│   │   │   └── connection.py  # Conexão com banco
+│   │   └── models/        # Modelos Pydantic
+│   ├── requirements.txt
+│   └── Dockerfile
 ├── frontend/              # Aplicação React
 ├── database/              # Scripts e esquemas do banco
 │   └── database-schema.sql
 ├── scripts/               # Scripts utilitários
 │   └── generate_data.py
 ├── docker-compose.yml     # Configuração dos serviços
+├── requirements.txt       # Dependências para scripts
 └── README.md
 ```
 
@@ -120,7 +137,7 @@ Após todos os serviços estarem rodando:
 # Executar backend localmente (sem Docker)
 cd backend
 pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
 # Logs do backend via Docker
 docker-compose logs -f backend
@@ -128,6 +145,15 @@ docker-compose logs -f backend
 # Restart do serviço backend
 docker-compose restart backend
 ```
+
+**Endpoints Disponíveis:**
+- `GET /api/v1/health` - Health check do sistema
+- `GET /api/v1/health/database` - Health check do banco
+- `GET /api/v1/stores` - Listar lojas
+- `GET /api/v1/sales` - Listar vendas
+- `GET /api/v1/sales/analytics/summary` - Analytics de vendas
+- `GET /api/v1/products` - Listar produtos
+- `GET /api/v1/customers` - Listar clientes
 
 #### Frontend (React)
 
