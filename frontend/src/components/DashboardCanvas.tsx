@@ -1,22 +1,30 @@
 import React, { useState } from 'react';
-import { Plus, Save, Download, Upload, Grid, Layout } from 'lucide-react';
+import { Plus, Save, Download, Upload, Grid, Layout, Share2, Database } from 'lucide-react';
 import Widget from './Widget';
+import SaveDashboardModal from './SaveDashboardModal';
+import { WidgetConfig, DashboardConfig } from '../types/dashboard';
 
 interface DashboardCanvasProps {
-  widgets: any[];
-  onAddWidget: (widget: any) => void;
+  widgets: WidgetConfig[];
+  onAddWidget: (widget: WidgetConfig) => void;
   onRemoveWidget: (id: string) => void;
   onUpdateWidget: (id: string, updates: any) => void;
+  currentDashboard?: DashboardConfig;
+  onDashboardSaved?: (dashboardId: string) => void;
 }
 
 const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
   widgets,
   onAddWidget,
   onRemoveWidget,
-  onUpdateWidget
+  onUpdateWidget,
+  currentDashboard,
+  onDashboardSaved
 }) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const [gridVisible, setGridVisible] = useState(true);
+  const [showSaveModal, setShowSaveModal] = useState(false);
+  const [showShareInfo, setShowShareInfo] = useState(false);
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -54,44 +62,49 @@ const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
   };
 
   const saveLayout = () => {
-    const layout = {
-      widgets,
-      timestamp: new Date().toISOString(),
-      version: '1.0'
-    };
-    localStorage.setItem('dashboard-layout', JSON.stringify(layout));
-    alert('Layout salvo com sucesso!');
+    setShowSaveModal(true);
   };
 
-  const loadLayout = () => {
-    const saved = localStorage.getItem('dashboard-layout');
-    if (saved) {
-      try {
-        const layout = JSON.parse(saved);
-        // In a real app, you would dispatch this to your state management
-        alert('Layout carregado! (Funcionalidade completa seria implementada com estado global)');
-      } catch (error) {
-        alert('Erro ao carregar layout salvo');
+  const exportToDashboard = () => {
+    const config: DashboardConfig = {
+      name: currentDashboard?.name || `Dashboard ${new Date().toLocaleDateString()}`,
+      description: currentDashboard?.description || 'Dashboard criado no builder',
+      widgets,
+      layout: { columns: 12, rows: 8 },
+      settings: {
+        autoRefresh: true,
+        refreshInterval: 300,
+        theme: 'light',
+        isPublic: false
       }
-    } else {
-      alert('Nenhum layout salvo encontrado');
-    }
-  };
-
-  const exportLayout = () => {
-    const layout = {
-      widgets,
-      timestamp: new Date().toISOString(),
-      version: '1.0'
     };
-    const dataStr = JSON.stringify(layout, null, 2);
+
+    // Gerar JSON para download
+    const dataStr = JSON.stringify(config, null, 2);
     const dataBlob = new Blob([dataStr], { type: 'application/json' });
     const url = URL.createObjectURL(dataBlob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `dashboard-layout-${new Date().toISOString().split('T')[0]}.json`;
+    link.download = `dashboard-config-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
     URL.revokeObjectURL(url);
+  };
+
+  const shareCurrentDashboard = () => {
+    if (currentDashboard?.id) {
+      setShowShareInfo(true);
+    } else {
+      alert('Salve o dashboard primeiro para poder compartilhá-lo');
+    }
+  };
+
+  const handleDashboardSaved = (dashboardId: string) => {
+    setShowSaveModal(false);
+    if (onDashboardSaved) {
+      onDashboardSaved(dashboardId);
+    }
   };
 
   return (
@@ -118,28 +131,29 @@ const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
             <button
               onClick={saveLayout}
               className="btn-outline"
-              title="Save Layout"
+              title="Salvar Dashboard"
             >
               <Save className="w-4 h-4 mr-2" />
-              Salvar
+              {currentDashboard?.id ? 'Atualizar' : 'Salvar'}
             </button>
             
             <button
-              onClick={loadLayout}
+              onClick={shareCurrentDashboard}
               className="btn-outline"
-              title="Load Layout"
+              title="Compartilhar Dashboard"
+              disabled={!currentDashboard?.id}
             >
-              <Upload className="w-4 h-4 mr-2" />
-              Carregar
+              <Share2 className="w-4 h-4 mr-2" />
+              Compartilhar
             </button>
             
             <button
-              onClick={exportLayout}
+              onClick={exportToDashboard}
               className="btn-outline"
-              title="Export Layout"
+              title="Exportar Configuração"
             >
               <Download className="w-4 h-4 mr-2" />
-              Exportar
+              Exportar JSON
             </button>
           </div>
         </div>
@@ -214,6 +228,65 @@ const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
           </div>
         ))}
       </div>
+
+      {/* Modal de Salvar Dashboard */}
+      {showSaveModal && (
+        <SaveDashboardModal
+          isOpen={showSaveModal}
+          onClose={() => setShowSaveModal(false)}
+          widgets={widgets}
+          dashboardConfig={currentDashboard}
+          onSaved={handleDashboardSaved}
+        />
+      )}
+
+      {/* Informações de Compartilhamento */}
+      {showShareInfo && currentDashboard?.id && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-semibold">Compartilhar Dashboard</h3>
+              <button
+                onClick={() => setShowShareInfo(false)}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                ✕
+              </button>
+            </div>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  ID do Dashboard
+                </label>
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="text"
+                    value={currentDashboard.id}
+                    readOnly
+                    className="flex-1 px-3 py-2 bg-gray-100 border border-gray-300 rounded-md text-sm"
+                  />
+                  <button
+                    onClick={() => navigator.clipboard.writeText(currentDashboard.id || '')}
+                    className="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+                  >
+                    📋
+                  </button>
+                </div>
+              </div>
+              
+              <div className="p-3 bg-blue-50 rounded-lg text-sm text-blue-700">
+                <p><strong>💡 Como usar:</strong></p>
+                <ul className="mt-1 space-y-1">
+                  <li>• Use o modal "Salvar Dashboard" para gerar links de compartilhamento</li>
+                  <li>• Configure se o dashboard é público ou privado</li>
+                  <li>• Adicione emails para compartilhamento específico</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
