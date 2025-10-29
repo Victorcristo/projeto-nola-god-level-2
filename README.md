@@ -222,6 +222,46 @@ docker exec nola-postgres pg_dump -U postgres nola_db > backup.sql
 docker exec -i nola-postgres psql -U postgres -d nola_db < backup.sql
 ```
 
+#### Materialized Views - Atualização Automática
+
+O sistema inclui materialized views para otimizar queries de analytics. Para mantê-las atualizadas:
+
+```bash
+# Teste inicial do sistema de refresh
+cd scripts
+python test_refresh.py
+
+# Atualização manual das views
+python refresh_views.py
+
+# Ver status atual das views (dry run)
+python refresh_views.py --dry-run
+
+# Configurar agendamento automático (Linux/Mac)
+chmod +x setup_cron.sh
+./setup_cron.sh
+
+# Configurar agendamento automático (Windows)
+.\setup_windows_task.ps1
+
+# Exemplos de uso avançado:
+# Refresh usando função do banco (mais rápido)
+python refresh_views.py --use-function --quiet
+
+# Refresh com relatório detalhado
+python refresh_views.py --save-report --verbose
+
+# Refresh forçado (para manutenção)
+python refresh_views.py --force-full
+```
+
+**Frequências Recomendadas:**
+- **Desenvolvimento**: Manual ou diário
+- **Produção**: A cada 1-2 horas
+- **Manutenção**: Refresh completo semanal
+
+Consulte `scripts/REFRESH_GUIDE.md` para documentação completa.
+
 ### 6. Parar os Serviços
 
 ```bash
