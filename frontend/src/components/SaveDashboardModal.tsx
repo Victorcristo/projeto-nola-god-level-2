@@ -21,7 +21,7 @@ const SaveDashboardModal: React.FC<SaveDashboardModalProps> = ({
   const [description, setDescription] = useState(dashboardConfig?.description || '');
   const [isPublic, setIsPublic] = useState(dashboardConfig?.settings?.isPublic || false);
   const [sharedEmails, setSharedEmails] = useState('');
-  const [shareToken, setShareToken] = useState<string | null>(null);
+  // shareToken removido pois não é utilizado
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [showShareOptions, setShowShareOptions] = useState(false);
   
@@ -108,8 +108,6 @@ const SaveDashboardModal: React.FC<SaveDashboardModalProps> = ({
         isPublic,
         sharedWith: sharedEmails ? sharedEmails.split(',').map(email => email.trim()) : []
       });
-      
-      setShareToken(shareData.shareToken);
       setShareUrl(generateShareUrl(shareData.shareToken));
       setShowShareOptions(true);
     } catch (err) {

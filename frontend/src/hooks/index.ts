@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { analyticsApi, healthApi, authApi } from '@/services/api';
-import type { TopProduct, DeliveryTimeByRegion, InactiveCustomer, SalesTrendsResponse } from '@/types';
+// ...existing code...
 
 // Authentication hook
 export const useAuth = () => {

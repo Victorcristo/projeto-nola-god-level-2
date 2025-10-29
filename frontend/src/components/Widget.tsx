@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
-import { TrendingUp, TrendingDown, DollarSign, Users, ShoppingCart, X, MoreVertical, Maximize2 } from 'lucide-react';
-import { useTopProducts, useDeliveryTime, useInactiveCustomers, useSalesTrends } from '@/hooks';
+import { TrendingUp, TrendingDown, DollarSign, X, MoreVertical, Maximize2 } from 'lucide-react';
+// ...existing code...
 
 interface WidgetProps {
   id: string;

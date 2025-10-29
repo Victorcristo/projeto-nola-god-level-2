@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Save, Download, Upload, Grid, Layout, Share2, Database } from 'lucide-react';
+import { Plus, Save, Download, Grid, Layout, Share2 } from 'lucide-react';
 import Widget from './Widget';
 import SaveDashboardModal from './SaveDashboardModal';
 import { WidgetConfig, DashboardConfig } from '../types/dashboard';
@@ -8,7 +8,7 @@ interface DashboardCanvasProps {
   widgets: WidgetConfig[];
   onAddWidget: (widget: WidgetConfig) => void;
   onRemoveWidget: (id: string) => void;
-  onUpdateWidget: (id: string, updates: any) => void;
+  // onUpdateWidget removido pois não é utilizado
   currentDashboard?: DashboardConfig;
   onDashboardSaved?: (dashboardId: string) => void;
 }
@@ -17,7 +17,7 @@ const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
   widgets,
   onAddWidget,
   onRemoveWidget,
-  onUpdateWidget,
+  // onUpdateWidget removido pois não é utilizado
   currentDashboard,
   onDashboardSaved
 }) => {
@@ -49,12 +49,13 @@ const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
       const newWidget = {
         ...widgetData,
         id: `widget-${Date.now()}`,
-        x: Math.max(0, x - 150), // Center widget on drop point
-        y: Math.max(0, y - 100),
-        width: 300,
-        height: 200
+        position: {
+          x: Math.max(0, x - 150),
+          y: Math.max(0, y - 100),
+          width: 300,
+          height: 200
+        }
       };
-
       onAddWidget(newWidget);
     } catch (error) {
       console.error('Error parsing dropped widget data:', error);
@@ -209,16 +210,21 @@ const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
             key={widget.id}
             className="absolute"
             style={{
-              left: widget.x || 0,
-              top: widget.y || 0,
-              width: widget.width || 300,
-              height: widget.height || 200,
+              left: widget.position?.x || 0,
+              top: widget.position?.y || 0,
+              width: widget.position?.width || 300,
+              height: widget.position?.height || 200,
             }}
           >
             <Widget
               id={widget.id}
               type={widget.type}
-              config={widget.config}
+              config={{
+                title: widget.title || '',
+                dataSource: widget.metric || '',
+                chartType: widget.chartType,
+                format: 'number', // ou ajuste conforme necessário
+              }}
               onRemove={onRemoveWidget}
               onEdit={(id) => {
                 // In a real app, this would open a configuration modal

@@ -49,7 +49,7 @@ const ChartWidget: React.FC<ChartWidgetProps> = ({
     
     try {
       // Simulate API endpoint call
-      const endpoint = `/analytics/${metric}`;
+  // const endpoint = `/analytics/${metric}`; // variável não utilizada
       const params = new URLSearchParams();
       
       if (startDate) params.append('start_date', startDate);
@@ -358,13 +358,13 @@ const ChartWidget: React.FC<ChartWidgetProps> = ({
             <>
               <div className="text-center">
                 <div className="text-2xl font-bold text-blue-600">
-                  {formatNumber(chartData.reduce((sum, item) => sum + (item.deliveries || 0), 0))}
+                  {formatNumber(chartData.reduce((sum: number, item: { deliveries?: number }) => sum + (item.deliveries || 0), 0))}
                 </div>
                 <div className="text-sm text-gray-600">Total Entregas</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-green-600">
-                  {(chartData.reduce((sum, item) => sum + item.value, 0) / chartData.length).toFixed(1)} dias
+                  {(chartData.reduce((sum: number, item: { value: number }) => sum + item.value, 0) / chartData.length).toFixed(1)} dias
                 </div>
                 <div className="text-sm text-gray-600">Média Geral</div>
               </div>
@@ -374,7 +374,7 @@ const ChartWidget: React.FC<ChartWidgetProps> = ({
           {metric === 'sales-trends' && (
             <div className="text-center">
               <div className="text-2xl font-bold text-green-600">
-                {formatCurrency(chartData.reduce((sum, item) => sum + item.value, 0))}
+                {formatCurrency(chartData.reduce((sum: number, item: { value: number }) => sum + item.value, 0))}
               </div>
               <div className="text-sm text-gray-600">Receita Total</div>
             </div>
@@ -397,7 +397,7 @@ const ChartWidget: React.FC<ChartWidgetProps> = ({
                 )}
                 {metric === 'delivery-time' && (
                   <span>
-                    <strong>{chartData.find(item => item.value === Math.min(...chartData.map(d => d.value)))?.name}</strong> tem o menor tempo de entrega
+                    <strong>{chartData.find((item: { value: number; name: string }) => item.value === Math.min(...chartData.map((d: { value: number }) => d.value)))?.name}</strong> tem o menor tempo de entrega
                   </span>
                 )}
                 {metric === 'sales-trends' && chartData.length >= 2 && (

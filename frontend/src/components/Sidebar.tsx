@@ -11,10 +11,9 @@ import {
 } from 'lucide-react';
 
 interface SidebarProps {
-  onWidgetDrag: (widgetType: string, config: any) => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ onWidgetDrag }) => {
+const Sidebar: React.FC = () => {
   const widgetTypes = [
     {
       id: 'top-products',

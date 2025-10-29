@@ -11,7 +11,6 @@ const DashboardBuilder: React.FC = () => {
     widgets,
     addWidget,
     removeWidget,
-    updateWidget,
   } = useDashboard();
 
   // Redirect to login if not authenticated
@@ -81,14 +80,13 @@ const DashboardBuilder: React.FC = () => {
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">
         {/* Sidebar */}
-        <Sidebar onWidgetDrag={() => {}} />
+  <Sidebar />
 
         {/* Dashboard Canvas */}
         <DashboardCanvas
           widgets={widgets}
           onAddWidget={addWidget}
           onRemoveWidget={removeWidget}
-          onUpdateWidget={updateWidget}
         />
       </div>
 
