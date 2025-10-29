@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: testuser
+          POSTGRES_PASSWORD: testpass
+          POSTGRES_DB: testdb
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U testuser" --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      DATABASE_URL: postgresql://testuser:testpass@localhost:5432/testdb
+      VITE_API_URL: http://localhost:8000/api/v1
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install backend dependencies
+        run: |
+          cd backend
+          pip install -r requirements.txt
+          pip install flake8 pytest
+
+      - name: Install frontend dependencies
+        run: |
+          cd frontend
+          npm ci
+
+      - name: Lint Python (flake8)
+        run: |
+          cd backend
+          flake8 .
+
+      - name: Lint JavaScript/TypeScript (eslint)
+        run: |
+          cd frontend
+          npx eslint src --ext .ts,.tsx
+
+      - name: Run backend tests (pytest)
+        run: |
+          cd backend
+          pytest
+
+      - name: Run frontend tests (vitest)
+        run: |
+          cd frontend
+          npx vitest run
+
+      - name: Show Postgres logs on failure
+        if: failure()
+        run: |
+          docker logs $(docker ps -q --filter ancestor=postgres:15)
