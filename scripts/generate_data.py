@@ -597,15 +597,15 @@ def insert_sales_batch(cursor, sales_batch, items, option_groups):
             # Insert items for this product
             for item_data in prod_data['items']:
                 cursor.execute("""
-                    INSERT INTO item_product_sales (
-                        product_sale_id, item_id, option_group_id,
-                        quantity, additional_price, price, amount
-                    ) VALUES (%s,%s,%s,%s,%s,%s,%s)
-                """, (
+                        INSERT INTO item_product_sales (
+                            product_sale_id, item_id, option_group_id,
+                            quantity, additional_price, price
+                        ) VALUES (%s,%s,%s,%s,%s,%s)
+                    """, (
                     product_sale_id, item_data['item_id'],
                     item_data['option_group_id'],
                     item_data['quantity'], item_data['additional_price'],
-                    item_data['price'], 1
+                    item_data['price']
                 ))
 
         # Insert delivery data
