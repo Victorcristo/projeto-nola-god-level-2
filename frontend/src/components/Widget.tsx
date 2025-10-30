@@ -117,7 +117,7 @@ const Widget: React.FC<WidgetProps> = ({ id, type, config, onRemove, onEdit }) =
                 dataKey="value"
                 label={({ name, value }) => `${name}: ${value}%`}
               >
-                {mockData.map((entry, index) => (
+                {mockData.map((_, index) => (
                   <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
                 ))}
               </Pie>

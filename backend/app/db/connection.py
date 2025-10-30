@@ -47,11 +47,8 @@ class Database:
                 settings.ASYNC_DATABASE_URL,
                 echo=settings.DEBUG,  # Log SQL queries in debug mode
                 echo_pool=settings.DEBUG,
-                pool_size=10,
-                max_overflow=20,
                 pool_pre_ping=True,
                 pool_recycle=3600,  # Recycle connections after 1 hour
-                # No pooling in debug for easier debugging
                 poolclass=NullPool if settings.DEBUG else None,
                 connect_args={
                     "server_settings": {

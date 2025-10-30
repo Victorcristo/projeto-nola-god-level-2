@@ -10,8 +10,6 @@ import {
   Settings
 } from 'lucide-react';
 
-interface SidebarProps {
-}
 
 const Sidebar: React.FC = () => {
   const widgetTypes = [

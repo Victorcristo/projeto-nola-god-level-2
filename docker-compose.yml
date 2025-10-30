@@ -1,95 +1,52 @@
-version: '3.8'
+version: "3.9"
 
 services:
   db:
-    image: postgres:15-alpine
-    container_name: nola-postgres
-    restart: unless-stopped
+    image: postgres:16
+    container_name: nola_db
+    restart: always
     environment:
+      POSTGRES_USER: nola_user
+      POSTGRES_PASSWORD: nola_pass
       POSTGRES_DB: nola_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres123
-      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - ./database/data:/var/lib/postgresql/data
+      - ./database-schema.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
       - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./database:/docker-entrypoint-initdb.d
     networks:
-      - nola-network
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d nola_db"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
+      - nola_network
 
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: nola-backend
-    restart: unless-stopped
-    environment:
-      DATABASE_URL: postgresql://postgres:postgres123@db:5432/nola_db
-      POSTGRES_HOST: db
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: nola_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres123
+    build: ./backend
+    container_name: nola_backend
+    depends_on:
+      - db
+    env_file:
+      - ./backend/.env
     ports:
       - "8000:8000"
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     volumes:
       - ./backend:/app
-      - /app/__pycache__
     networks:
-      - nola-network
-    depends_on:
-      db:
-        condition: service_healthy
-    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
+      - nola_network
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile.dev
-    container_name: nola-frontend
-    restart: unless-stopped
-    environment:
-      VITE_API_URL: http://localhost:8000/api/v1
-      VITE_APP_TITLE: "Nola Dashboard"
-      NODE_ENV: development
-    ports:
-      - "5173:5173"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    networks:
-      - nola-network
+    container_name: nola_frontend
     depends_on:
       - backend
+    ports:
+      - "5173:5173"
     command: npm run dev -- --host 0.0.0.0 --port 5173
-    stdin_open: true
-    tty: true
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5173/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
+    # volumes:
+    #   - ./frontend:/app
+    networks:
+      - nola_network
 
 networks:
-  nola-network:
+  nola_network:
     driver: bridge
-    name: nola-network
-
-volumes:
-  postgres_data:
-    driver: local
-    name: nola-postgres-data

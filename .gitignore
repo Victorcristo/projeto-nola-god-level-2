@@ -1,3 +1,5 @@
+# Ignorar dados do PostgreSQL
+database/data/
 # Ignorar dependências do Node.js
 node_modules/
 

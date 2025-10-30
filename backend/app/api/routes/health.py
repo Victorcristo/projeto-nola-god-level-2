@@ -50,8 +50,7 @@ async def health_check() -> Dict[str, Any]:
             "environment": "development" if settings.DEBUG else "production",
             "checks": {
                 "database": {
-                    "status": "healthy" if db_healthy else "unhealthy",
-                    "connection_pool": "available" if database.pool else "unavailable"
+                    "status": "healthy" if db_healthy else "unhealthy"
                 }
             }
         }
