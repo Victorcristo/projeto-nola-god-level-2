@@ -123,7 +123,7 @@ def setup_base_data(conn):
 
     conn.commit()
     print(
-        f"✓ Base data: {len(sub_brand_ids)} sub-brands, {len(channel_ids)} channels")
+        f"[OK] Base data: {len(sub_brand_ids)} sub-brands, {len(channel_ids)} channels")
     return sub_brand_ids, channel_ids
 
 
@@ -168,7 +168,7 @@ def generate_stores(conn, sub_brand_ids, num_stores=50):
         stores.append(cursor.fetchone()[0])
 
     conn.commit()
-    print(f"✓ {len(stores)} stores created")
+    print(f"[OK] {len(stores)} stores created")
     return stores
 
 
@@ -273,7 +273,8 @@ def generate_products_and_items(conn, sub_brand_ids, num_products=500, num_items
         option_groups.append(cursor.fetchone()[0])
 
     conn.commit()
-    print(f"✓ {len(products)} products, {len(items)} items, {len(option_groups)} option groups")
+    print(
+        f"[OK] {len(products)} products, {len(items)} items, {len(option_groups)} option groups")
     return products, items, option_groups
 
 
@@ -305,7 +306,7 @@ def generate_customers(conn, num_customers=10000):
     customer_ids = [row[0] for row in cursor.fetchall()]
 
     conn.commit()
-    print(f"✓ {len(customer_ids)} customers created")
+    print(f"[OK] {len(customer_ids)} customers created")
     return customer_ids
 
 
@@ -382,9 +383,10 @@ def generate_sales(conn, stores, channels, products, items, option_groups, custo
         current_date += timedelta(days=1)
 
         if current_date.day == 1:
-            print(f"  → {current_date.strftime('%B %Y')}: {total_sales:,} sales")
+            print(
+                f"  -> {current_date.strftime('%B %Y')}: {total_sales:,} sales")
 
-    print(f"✓ {total_sales:,} total sales generated")
+    print(f"[OK] {total_sales:,} total sales generated")
     return total_sales
 
 
@@ -671,7 +673,7 @@ def create_indexes(conn):
             pass
 
     conn.commit()
-    print("✓ Indexes created")
+    print("[OK] Indexes created")
 
 
 def main():
@@ -728,7 +730,7 @@ def main():
 
         print()
         print("=" * 70)
-        print("✓ Data generation complete!")
+        print("[OK] Data generation complete!")
         print(f"  Stores: {len(stores):,}")
         print(f"  Products: {len(products):,}")
         print(f"  Items/Complements: {len(items):,}")
@@ -738,7 +740,6 @@ def main():
         print(f"  Item Customizations: {item_sales_count:,}")
         print(f"  Avg items per sale: {product_sales_count/sales_count:.1f}")
         print("=" * 70)
-
     except Exception as e:
         print(f"Error: {e}")
         conn.rollback()

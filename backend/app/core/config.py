@@ -28,8 +28,8 @@ class Settings(BaseSettings):
     POSTGRES_HOST: str = "localhost"
     POSTGRES_PORT: int = 5432
     POSTGRES_DB: str = "nola_db"
-    POSTGRES_USER: str = "postgres"
-    POSTGRES_PASSWORD: str = "postgres123"
+    POSTGRES_USER: str = "nola_user"
+    POSTGRES_PASSWORD: str = "nola_pass"
 
     # Security
     SECRET_KEY: str = "your-secret-key-change-in-production"

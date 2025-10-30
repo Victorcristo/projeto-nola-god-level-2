@@ -377,3 +377,36 @@ docker system prune -a
 ## Licença
 
 Este projeto está sob a licença MIT. Veja o arquivo `LICENSE` para mais detalhes.
+
+---
+
+# Exemplo de arquivo .env para produção
+# Salve este arquivo como backend/.env
+
+PROJECT_NAME=Nola God Level 2 API
+VERSION=1.0.0
+DESCRIPTION=Sales Management System API
+HOST=0.0.0.0
+PORT=8000
+DEBUG=False
+POSTGRES_HOST=db-prod
+POSTGRES_PORT=5432
+POSTGRES_DB=nola_db
+POSTGRES_USER=nola_user
+POSTGRES_PASSWORD=senha_forte
+SECRET_KEY=uma-chave-super-secreta-e-unica
+ALLOWED_HOSTS=restaurante-maria.com.br,dashboard.nola.com
+ALLOWED_ORIGINS=https://restaurante-maria.com.br,https://dashboard.nola.com
+
+# Recomendações:
+# - Nunca compartilhe este arquivo publicamente
+# - Gere uma SECRET_KEY única para cada ambiente
+# - Ajuste ALLOWED_HOSTS e ALLOWED_ORIGINS conforme seu domínio
+# - DEBUG deve ser False em produção
+
+---
+
+## Como usar
+1. Copie este conteúdo para um arquivo chamado `.env` dentro da pasta `backend`.
+2. Reinicie o backend para carregar as variáveis.
+3. Consulte o arquivo `backend/app/core/config.py` para ver como as variáveis são usadas.
